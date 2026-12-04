@@ -107,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: AppPalette.surface,
+      backgroundColor: AppPalette.surfaceAlt,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(

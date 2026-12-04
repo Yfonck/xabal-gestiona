@@ -195,7 +195,7 @@ class _BajasPendientesScreenState extends State<BajasPendientesScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppPalette.surface,
+      backgroundColor: AppPalette.background,
       drawer: const AppDrawer(rutaActual: AppRoutes.bajasPendientes),
       body: SafeArea(
         bottom: false,

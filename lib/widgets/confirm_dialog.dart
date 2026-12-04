@@ -4,8 +4,8 @@ import '../config/theme.dart';
 
 /// Diálogo de confirmación reutilizable (HU09/HU10).
 ///
-/// Muestra una advertencia y dos acciones: cancelar (amarillo) y confirmar
-/// (rojo por defecto).
+/// Muestra una advertencia y dos acciones: cancelar (terracota) y confirmar
+/// (rojo de error por defecto).
 Future<bool> mostrarConfirmacion(
   BuildContext context, {
   required String titulo,
@@ -38,7 +38,7 @@ Future<bool> mostrarConfirmacion(
                 onPressed: () => Navigator.of(context).pop(false),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppPalette.warning,
-                  foregroundColor: const Color(0xFF3D2A00),
+                  foregroundColor: AppPalette.onWarning,
                 ),
                 child: Text(textoCancelar),
               ),

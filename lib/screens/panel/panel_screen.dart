@@ -99,7 +99,7 @@ class _PanelScreenState extends State<PanelScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppPalette.surface,
+      backgroundColor: AppPalette.background,
       drawer: const AppDrawer(rutaActual: AppRoutes.panel),
       body: SafeArea(
         bottom: false,

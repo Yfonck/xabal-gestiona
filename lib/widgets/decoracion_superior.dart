@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Cintas rojas decorativas de la cabecera del login.
+import '../config/theme.dart';
+
+/// Cintas decorativas de la cabecera del login.
 ///
 /// Reproduce el recurso gráfico del diseño sin depender de imágenes: tres
-/// bandas curvas con distintos tonos y opacidades.
+/// bandas curvas con el degradado de marca (rojo vibrante → terracota).
 class DecoracionSuperior extends StatelessWidget {
   const DecoracionSuperior({super.key, this.altura = 200});
 
@@ -41,8 +43,11 @@ class _CintasPainter extends CustomPainter {
     canvas.drawPath(
       claro,
       Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0x33F24E4E), Color(0x11F24E4E)],
+        ..shader = LinearGradient(
+          colors: [
+            AppPalette.brandRed.withValues(alpha: 0.20),
+            AppPalette.accent.withValues(alpha: 0.07),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ).createShader(Offset.zero & size),
@@ -65,14 +70,17 @@ class _CintasPainter extends CustomPainter {
     canvas.drawPath(
       media,
       Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0x66F24E4E), Color(0x22F24E4E)],
+        ..shader = LinearGradient(
+          colors: [
+            AppPalette.brandRed.withValues(alpha: 0.40),
+            AppPalette.accent.withValues(alpha: 0.13),
+          ],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ).createShader(Offset.zero & size),
     );
 
-    // Banda intensa superior.
+    // Banda intensa superior: degradado de marca.
     final intensa = Path()
       ..moveTo(0, 0)
       ..lineTo(ancho, 0)
@@ -90,7 +98,7 @@ class _CintasPainter extends CustomPainter {
       intensa,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFFF2554F), Color(0xFFC81E2C)],
+          colors: [AppPalette.brandRed, AppPalette.accent],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ).createShader(Offset.zero & size),

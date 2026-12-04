@@ -77,6 +77,9 @@ class AuthService {
   /// Siempre limpia el almacenamiento local, incluso si el backend falla.
   Future<void> cerrarSesion() async {
     final refresh = await _client.tokenStorage.obtenerRefresh();
+    // Se limpia el almacenamiento local antes de llamar al backend: la app no
+    // debe seguir usando tokens que ya se están invalidando.
+    await _client.tokenStorage.limpiar();
     try {
       await _client.post(
         ApiConfig.logout,
@@ -86,8 +89,6 @@ class AuthService {
     } catch (_) {
       // El logout del backend es idempotente; un fallo de red no debe impedir
       // que el usuario salga de la aplicación.
-    } finally {
-      await _client.tokenStorage.limpiar();
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:xabal_gestiona/config/theme.dart';
 import 'package:xabal_gestiona/providers/auth_provider.dart';
 import 'package:xabal_gestiona/screens/login/login_screen.dart';
+import 'package:xabal_gestiona/services/config_service.dart';
 
 Widget _appLogin() {
   return ChangeNotifierProvider<AuthProvider>(
@@ -23,10 +24,10 @@ void main() {
 
     expect(find.text('Usuario'), findsOneWidget);
     expect(find.text('Contraseña'), findsOneWidget);
-    expect(find.text('Dominio UCi'), findsOneWidget);
+    expect(find.text('Dominio'), findsOneWidget);
     expect(find.text('Iniciar Sesión'), findsOneWidget);
-    // El dominio viene predefinido y no es editable.
-    expect(find.text('gestiona.uci.cu'), findsOneWidget);
+    // El dominio viene predefinido en el campo y es editable.
+    expect(find.text(ConfigService.instance.obtenerUrl()), findsOneWidget);
   });
 
   testWidgets('HU01: el botón se habilita al completar usuario y contraseña',

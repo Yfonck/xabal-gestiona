@@ -90,19 +90,27 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Cierra la sesión local y notifica al backend.
-  Future<void> cerrarSesion() async {
-    _cargando = true;
-    notifyListeners();
+  Future<void> cerrarSesion() => _cerrarSesionLocal();
 
+  /// Aplica el cierre de sesión local (inmediato) y luego avisa al backend.
+  ///
+  /// [motivo] se usa para los cierres automáticos, de modo que el mensaje ya
+  /// esté disponible cuando la UI vuelva al login.
+  Future<void> _cerrarSesionLocal({String? motivo}) async {
     _temporizadorInactividad?.cancel();
-    await _servicio.cerrarSesion();
 
+    // La sesión local se cierra de inmediato para que la UI reaccione aunque
+    // el backend tarde o no esté disponible (los timeouts son de 60 s). El
+    // servicio limpia el almacenamiento antes de llamar al backend, así que
+    // los tokens dejan de usarse en el acto.
     _usuario = null;
     _estado = EstadoAuth.noAutenticado;
-    _errorMessage = null;
-    _sesionExpirada = false;
+    _errorMessage = motivo;
+    _sesionExpirada = motivo != null;
     _cargando = false;
     notifyListeners();
+
+    await _servicio.cerrarSesion();
   }
 
   /// Refresca los datos del usuario (por ejemplo tras cambiar la foto).
@@ -146,11 +154,7 @@ class AuthProvider extends ChangeNotifier {
 
   /// Cierra la sesión por inactividad y notifica con un mensaje.
   Future<void> _cerrarSesionPorInactividad() async {
-    _temporizadorInactividad?.cancel();
-    await cerrarSesion();
-    _errorMessage = 'Sesión cerrada por inactividad.';
-    _sesionExpirada = true;
-    notifyListeners();
+    await _cerrarSesionLocal(motivo: 'Sesión cerrada por inactividad.');
   }
 
   /// Notifica una interacción del usuario para reiniciar el temporizador.

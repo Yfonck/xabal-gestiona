@@ -2,39 +2,173 @@ import 'package:flutter/material.dart';
 
 /// Paleta corporativa de XABAL Gestiona.
 ///
-/// Los valores provienen de la guía visual del producto (capturas de Figma).
-/// Cualquier color nuevo debe declararse aquí y no dentro de las pantallas o
-/// widgets, para mantener una única fuente de verdad.
+/// Organizada en tres capas:
+/// 1. **Primitivos**: los colores crudos de la marca y los neutros.
+/// 2. **Semánticos**: los roles que consumen las pantallas (alias).
+/// 3. **Componentes**: `AppTheme` traduce los semánticos a `ThemeData`.
+///
+/// Regla: ningún `Color(0x...)` debe declararse fuera de este archivo.
+/// Las pantallas usan siempre los alias semánticos (`AppPalette.primary`,
+/// `AppPalette.textBody`, etc.).
 abstract final class AppPalette {
-  // Marca
-  static const Color primary = Color(0xFFF24E4E); // Rojo principal / CTA
-  static const Color cta = Color(
-    0xFFEF4444,
-  ); // Rojo del botón de acceso (login)
-  static const Color secondary = Color(0xFF2A3B68); // Azul corporativo / logo
-  static const Color tertiary = Color(0xFF5263FF); // Azul interactivo
-  static const Color warning = Color(0xFFF1A80A); // Acciones de cancelación
-  static const Color success = Color(0xFF2ECC71); // Confirmaciones
-  static const Color error = Color(0xFFE53935); // Errores de validación
+  // -------------------------------------------------------------------------
+  // 1. Primitivos de marca
+  // -------------------------------------------------------------------------
+
+  /// Rojo carmesí: botones principales, iconos activos y alertas importantes.
+  static const Color carmesi = Color(0xFFB5202A);
+
+  /// Azul marino: "Gestiona", títulos principales y encabezados.
+  static const Color azulMarino = Color(0xFF1B396A);
+
+  /// Rojo vibrante: solo ondas del login (color de marca gráfica).
+  static const Color rojoVibrante = Color(0xFFD9382E);
+
+  /// Naranja terracota: ondas del login y acentos cálidos.
+  static const Color terracota = Color(0xFFE9772A);
+
+  // -------------------------------------------------------------------------
+  // 2. Neutros
+  // -------------------------------------------------------------------------
+
+  /// Blanco puro: tarjetas, modales y texto sobre fondos de color.
+  static const Color blanco = Color(0xFFFFFFFF);
+
+  /// Blanco roto: fondo de formularios e inputs.
+  static const Color blancoRoto = Color(0xFFF9F9F9);
+
+  /// Gris claro: bordes de tarjetas, separadores y deshabilitados.
+  static const Color grisClaro = Color(0xFFE8E8E8);
+
+  /// Gris medio: bordes de inputs en reposo.
+  static const Color grisMedio = Color(0xFFCCCCCC);
+
+  /// Fondo general de la aplicación (un punto más claro que [grisClaro] para
+  /// que las tarjetas blancas respiren).
+  static const Color grisFondo = Color(0xFFF4F4F6);
+
+  /// Gris oscuro: texto de cuerpo e inputs.
+  static const Color grisOscuro = Color(0xFF666666);
+
+  /// Gris muy claro: solo texto deshabilitado o decorativo.
+  static const Color grisMuyClaro = Color(0xFF999999);
+
+  /// Gris legible: pie de página y metadatos (cumple AA sobre blanco).
+  static const Color grisLegible = Color(0xFF767676);
+
+  // -------------------------------------------------------------------------
+  // 3. Derivados (tonos y contenedores)
+  // -------------------------------------------------------------------------
+
+  /// Carmesí oscuro: estado presionado de botones principales.
+  static const Color carmesiOscuro = Color(0xFF8E1620);
+
+  /// Carmesí profundo: errores (distinto del rojo de acción).
+  static const Color carmesiProfundo = Color(0xFF9E1B24);
+
+  /// Fondo suave del carmesí (badges y selección).
+  static const Color carmesiSuave = Color(0xFFF7E4E5);
+
+  /// Fondo suave del azul marino.
+  static const Color marinoSuave = Color(0xFFE4E9F1);
+
+  /// Terracota oscuro: texto y badges legibles (el terracota puro no cumple
+  /// contraste con texto blanco).
+  static const Color terracotaOscuro = Color(0xFFA85512);
+
+  /// Fondo suave del terracota.
+  static const Color terracotaSuave = Color(0xFFFBEADF);
+
+  /// Texto oscuro sobre terracota puro.
+  static const Color terracotaTexto = Color(0xFF3A1B00);
+
+  /// Terracota claro: acciones sobre fondo marino (SnackBar).
+  static const Color terracotaClaro = Color(0xFFFFD9BE);
+
+  /// Azul interactivo: enlaces, foco, switch, FAB y progreso.
+  static const Color azulInteractivo = Color(0xFF2F5AA8);
+
+  /// Verde de éxito (legible como texto).
+  static const Color verdeExito = Color(0xFF1E7A4D);
+
+  /// Fondo suave del verde de éxito.
+  static const Color verdeSuave = Color(0xFFE6F2EC);
+
+  /// Fondo suave del error.
+  static const Color rojoErrorSuave = Color(0xFFF9E3E4);
+
+  /// Borde muy suave (separadores internos).
+  static const Color bordeSuave = Color(0xFFF2F2F4);
+
+  // -------------------------------------------------------------------------
+  // 4. Alias semánticos
+  // -------------------------------------------------------------------------
+
+  // Acción principal
+  static const Color primary = carmesi;
+  static const Color onPrimary = blanco;
+  static const Color primaryPressed = carmesiOscuro;
+  static const Color primaryDark = carmesiOscuro;
+  static const Color primarySoft = carmesiSuave;
+  static const Color cta = carmesi;
+
+  // Estructura / tinta
+  static const Color secondary = azulMarino;
+  static const Color onSecondary = blanco;
+  static const Color secondarySoft = marinoSuave;
+
+  // Interactivo
+  static const Color tertiary = azulInteractivo;
+  static const Color onTertiary = blanco;
+  static const Color tertiarySoft = marinoSuave;
+
+  // Acento cálido
+  static const Color accent = terracota;
+  static const Color onAccent = terracotaTexto;
+  static const Color accentSoft = terracotaSuave;
+
+  // Marca gráfica (ondas del login)
+  static const Color brandRed = rojoVibrante;
+
+  // Semánticos de estado
+  static const Color warning = terracotaOscuro;
+  static const Color onWarning = blanco;
+  static const Color warningSoft = terracotaSuave;
+
+  static const Color success = verdeExito;
+  static const Color onSuccess = blanco;
+  static const Color successSoft = verdeSuave;
+
+  static const Color error = carmesiProfundo;
+  static const Color onError = blanco;
+  static const Color errorSoft = rojoErrorSuave;
 
   // Superficies
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color inputFill = Color(0xFFF0F0F0);
-  static const Color outline = Color(0xFFE4E7EB);
-  static const Color outlineSoft = Color(0xFFF2F4F7);
-  static const Color scrim = Color(0xFF9EA6B2); // Fondo traslúcido de modales
+  static const Color background = grisFondo;
+  static const Color surface = blanco;
+  static const Color surfaceAlt = blancoRoto;
+  static const Color inputFill = blancoRoto;
+  static const Color outline = grisClaro;
+  static const Color outlineSoft = bordeSuave;
+  static const Color borderInput = grisMedio;
+  static const Color borderFocus = azulMarino;
+  static const Color neutralSoft = grisClaro;
+  static const Color disabled = grisClaro;
 
   // Texto
-  static const Color textPrimary = Color(0xFF1A1A1A);
-  static const Color textSecondary = Color(0xFF5B6472);
+  static const Color textTitle = azulMarino;
+  static const Color textPrimary = azulMarino;
+  static const Color textBody = grisOscuro;
+  static const Color textSecondary = grisOscuro;
+  static const Color textMuted = grisLegible;
+  static const Color textDisabled = grisMuyClaro;
+  static const Color textOnPrimary = blanco;
 
-  // Derivados
-  static const Color primarySoft = Color(0xFFFDE9E9);
-  static const Color primaryDark = Color(0xFFD13B3B);
-  static const Color secondarySoft = Color(0xFFE7EAF2);
-  static const Color warningSoft = Color(0xFFFDF3DB);
-  static const Color successSoft = Color(0xFFE6F9EF);
-  static const Color errorSoft = Color(0xFFFDEAEA);
+  // Feedback
+  static const Color snackAction = terracotaClaro;
+
+  /// Velo de modales: azul marino al 45 %.
+  static const Color scrim = Color(0x731B396A);
 }
 
 /// Colores semánticos que `ColorScheme` no cubre (éxito y advertencia).
@@ -63,10 +197,10 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static const AppColors light = AppColors(
     warning: AppPalette.warning,
-    onWarning: Color(0xFF3D2A00),
+    onWarning: AppPalette.onWarning,
     warningContainer: AppPalette.warningSoft,
     success: AppPalette.success,
-    onSuccess: Color(0xFF0B3B22),
+    onSuccess: AppPalette.onSuccess,
     successContainer: AppPalette.successSoft,
     scrim: AppPalette.scrim,
   );
@@ -130,19 +264,19 @@ abstract final class AppTheme {
     const scheme = ColorScheme(
       brightness: Brightness.light,
       primary: AppPalette.primary,
-      onPrimary: Colors.white,
+      onPrimary: AppPalette.onPrimary,
       primaryContainer: AppPalette.primarySoft,
       onPrimaryContainer: AppPalette.primaryDark,
       secondary: AppPalette.secondary,
-      onSecondary: Colors.white,
+      onSecondary: AppPalette.onSecondary,
       secondaryContainer: AppPalette.secondarySoft,
       onSecondaryContainer: AppPalette.secondary,
       tertiary: AppPalette.tertiary,
-      onTertiary: Colors.white,
-      tertiaryContainer: Color(0xFFE8EAFF),
+      onTertiary: AppPalette.onTertiary,
+      tertiaryContainer: AppPalette.tertiarySoft,
       onTertiaryContainer: AppPalette.tertiary,
       error: AppPalette.error,
-      onError: Colors.white,
+      onError: AppPalette.onError,
       errorContainer: AppPalette.errorSoft,
       onErrorContainer: AppPalette.error,
       surface: AppPalette.surface,
@@ -151,17 +285,17 @@ abstract final class AppTheme {
       surfaceContainerHighest: AppPalette.inputFill,
       outline: AppPalette.outline,
       outlineVariant: AppPalette.outlineSoft,
-      shadow: Color(0xFF1A1A1A),
+      shadow: AppPalette.azulMarino,
       scrim: AppPalette.scrim,
       inverseSurface: AppPalette.secondary,
-      onInverseSurface: Colors.white,
+      onInverseSurface: AppPalette.onSecondary,
       inversePrimary: AppPalette.primarySoft,
     );
 
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppPalette.surface,
+      scaffoldBackgroundColor: AppPalette.background,
       splashFactory: InkSparkle.splashFactory,
       // TODO: Validar con PO si se debe incluir el asset de la fuente Inter.
       // Mientras no exista el .ttf en el proyecto se usa la fuente del sistema.
@@ -196,9 +330,9 @@ abstract final class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppPalette.primary,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppPalette.outline,
-          disabledForegroundColor: AppPalette.textSecondary,
+          foregroundColor: AppPalette.onPrimary,
+          disabledBackgroundColor: AppPalette.disabled,
+          disabledForegroundColor: AppPalette.textDisabled,
           minimumSize: const Size(double.infinity, 48),
           elevation: 0,
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -210,7 +344,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppPalette.tertiary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppPalette.onTertiary,
           minimumSize: const Size(double.infinity, 48),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           shape: const RoundedRectangleBorder(
@@ -222,7 +356,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppPalette.secondary,
           minimumSize: const Size(double.infinity, 48),
-          side: const BorderSide(color: AppPalette.outline),
+          side: const BorderSide(color: AppPalette.borderInput),
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(radiusMd)),
           ),
@@ -236,7 +370,7 @@ abstract final class AppTheme {
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppPalette.tertiary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppPalette.onTertiary,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -245,21 +379,21 @@ abstract final class AppTheme {
           horizontal: 16,
           vertical: 14,
         ),
-        hintStyle: const TextStyle(color: AppPalette.textSecondary),
-        labelStyle: const TextStyle(color: AppPalette.textSecondary),
-        prefixIconColor: AppPalette.textSecondary,
-        suffixIconColor: AppPalette.textSecondary,
+        hintStyle: const TextStyle(color: AppPalette.textMuted),
+        labelStyle: const TextStyle(color: AppPalette.textBody),
+        prefixIconColor: AppPalette.textBody,
+        suffixIconColor: AppPalette.textBody,
         border: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusMd)),
-          borderSide: BorderSide(color: AppPalette.outline),
+          borderSide: BorderSide(color: AppPalette.borderInput),
         ),
         enabledBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusMd)),
-          borderSide: BorderSide(color: AppPalette.outline),
+          borderSide: BorderSide(color: AppPalette.borderInput),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusMd)),
-          borderSide: BorderSide(color: AppPalette.tertiary, width: 1.5),
+          borderSide: BorderSide(color: AppPalette.borderFocus, width: 1.5),
         ),
         errorBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusMd)),
@@ -272,9 +406,7 @@ abstract final class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? Colors.white
-              : Colors.white,
+          (states) => AppPalette.onPrimary,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
@@ -300,7 +432,7 @@ abstract final class AppTheme {
         backgroundColor: AppPalette.inputFill,
         selectedColor: AppPalette.primarySoft,
         side: const BorderSide(color: AppPalette.outline),
-        labelStyle: const TextStyle(color: AppPalette.textPrimary),
+        labelStyle: const TextStyle(color: AppPalette.textBody),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(24)),
         ),
@@ -308,7 +440,7 @@ abstract final class AppTheme {
       dialogTheme: const DialogThemeData(
         backgroundColor: AppPalette.surface,
         surfaceTintColor: Colors.transparent,
-        barrierColor: Color(0x999EA6B2),
+        barrierColor: AppPalette.scrim,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusLg)),
         ),
@@ -318,7 +450,7 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         contentTextStyle: TextStyle(
-          color: AppPalette.textPrimary,
+          color: AppPalette.textBody,
           fontSize: 14,
           height: 1.4,
         ),
@@ -326,15 +458,15 @@ abstract final class AppTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppPalette.surface,
         surfaceTintColor: Colors.transparent,
-        modalBarrierColor: Color(0x999EA6B2),
+        modalBarrierColor: AppPalette.scrim,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(radiusLg)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppPalette.secondary,
-        contentTextStyle: const TextStyle(color: Colors.white),
-        actionTextColor: AppPalette.warning,
+        contentTextStyle: const TextStyle(color: AppPalette.onSecondary),
+        actionTextColor: AppPalette.snackAction,
         behavior: SnackBarBehavior.floating,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(radiusMd)),
@@ -348,22 +480,26 @@ abstract final class AppTheme {
         titleLarge: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: AppPalette.secondary,
+          color: AppPalette.textTitle,
         ),
         titleMedium: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: AppPalette.textPrimary,
+          color: AppPalette.textTitle,
         ),
         titleSmall: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
+          color: AppPalette.textTitle,
+        ),
+        bodyLarge: TextStyle(fontSize: 16, color: AppPalette.textBody),
+        bodyMedium: TextStyle(fontSize: 14, color: AppPalette.textBody),
+        bodySmall: TextStyle(fontSize: 12, color: AppPalette.textMuted),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
           color: AppPalette.textPrimary,
         ),
-        bodyLarge: TextStyle(fontSize: 16, color: AppPalette.textPrimary),
-        bodyMedium: TextStyle(fontSize: 14, color: AppPalette.textPrimary),
-        bodySmall: TextStyle(fontSize: 12, color: AppPalette.textSecondary),
-        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
     );
   }

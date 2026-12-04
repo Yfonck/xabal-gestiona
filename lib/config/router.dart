@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/auth_provider.dart';
 import '../screens/bajas_pendientes/bajas_pendientes_screen.dart';
+import '../screens/dev/paleta_screen.dart';
 import '../screens/login/login_screen.dart';
 import '../screens/notificaciones/notificaciones_screen.dart';
 import '../screens/panel/panel_screen.dart';
@@ -23,6 +25,9 @@ GoRouter crearRouter(AuthProvider auth) {
     refreshListenable: auth,
     redirect: (context, state) {
       final ubicacion = state.matchedLocation;
+      // La pantalla de estilo es una herramienta interna: en debug no exige
+      // sesión y en release ni siquiera existe la ruta.
+      if (kDebugMode && ubicacion == AppRoutes.paleta) return null;
       final enLogin = ubicacion == AppRoutes.login;
       final enSplash = ubicacion == AppRoutes.inicio;
 
@@ -78,6 +83,12 @@ GoRouter crearRouter(AuthProvider auth) {
         name: AppRouteNames.notificaciones,
         builder: (context, state) => const NotificacionesScreen(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.paleta,
+          name: AppRouteNames.paleta,
+          builder: (context, state) => const PaletaScreen(),
+        ),
     ],
   );
 }

@@ -144,6 +144,20 @@ class SolicitudProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Cancela la solicitud con motivo (2 → 5) y la retira de la lista.
+  Future<void> cancelarConMotivo(int id, {required String motivo}) async {
+    _errorMessage = null;
+    try {
+      await _servicio.cancelarConMotivo(id, motivo: motivo);
+      quitar(id);
+    } on ApiException catch (error) {
+      _errorMessage = error.mensaje;
+    } catch (_) {
+      _errorMessage = 'No se pudo cancelar la solicitud.';
+    }
+    notifyListeners();
+  }
+
   Future<void> _cargarPagina(int pagina) async {
     try {
       final respuesta = await _servicio.listar(

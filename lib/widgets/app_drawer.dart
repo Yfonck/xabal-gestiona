@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -95,6 +96,27 @@ class AppDrawer extends StatelessWidget {
               ruta: AppRoutes.personas,
               rutaActual: rutaActual,
             ),
+            if (kDebugMode)
+              ListTile(
+                leading: const Icon(
+                  Icons.palette_outlined,
+                  color: AppPalette.tertiary,
+                ),
+                title: const Text('Sistema de color'),
+                subtitle: const Text(
+                  'Solo en desarrollo',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppPalette.textMuted,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (context.mounted) context.push(AppRoutes.paleta);
+                  });
+                },
+              ),
             const Spacer(),
             const Divider(height: 1),
             ListTile(
@@ -104,7 +126,11 @@ class AppDrawer extends StatelessWidget {
                 style: TextStyle(color: AppPalette.error),
               ),
               onTap: () async {
-                Navigator.of(context).pop();
+                // Se captura el provider antes de cerrar el drawer: al hacer
+                // `pop` el subárbol del Drawer se desmonta, por lo que su
+                // contexto deja de ser válido para leer providers o mostrar
+                // diálogos (eso hacía que el botón pareciera no responder).
+                final auth = context.read<AuthProvider>();
                 final confirmar = await mostrarConfirmacion(
                   context,
                   titulo: 'Cerrar sesión',
@@ -113,8 +139,11 @@ class AppDrawer extends StatelessWidget {
                   textoConfirmar: 'Cerrar sesión',
                   colorConfirmar: AppPalette.error,
                 );
-                if (confirmar && context.mounted) {
-                  await context.read<AuthProvider>().cerrarSesion();
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
+                if (confirmar) {
+                  await auth.cerrarSesion();
                 }
               },
             ),

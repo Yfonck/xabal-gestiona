@@ -40,6 +40,19 @@ class PersonaService {
     return Persona.fromJson(Map<String, dynamic>.from(datos));
   }
 
+  /// `GET /api/personas/{id}/` — devuelve solo la foto en base64.
+  ///
+  /// El listado (`/api/personas/`) no incluye la foto por rendimiento
+  /// (lazy loading), así que la foto se recupera del detalle.
+  Future<String?> foto(String id) async {
+    final datos = await _client.get(ApiConfig.persona(id));
+    if (datos is! Map) return null;
+    final foto = datos['foto_base64'];
+    if (foto is! String) return null;
+    final limpio = foto.trim();
+    return limpio.isEmpty ? null : limpio;
+  }
+
   /// `GET /api/personas/filters/` — estructuras, roles y cargos.
   Future<FiltrosPersona> filtros() async {
     final datos = await _client.get(ApiConfig.personasFiltros);

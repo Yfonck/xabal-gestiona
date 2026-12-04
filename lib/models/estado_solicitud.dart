@@ -30,12 +30,12 @@ enum EstadoSolicitud {
 
   /// Fondo suave del badge.
   Color get colorFondo => switch (this) {
-        EstadoSolicitud.iniciada => const Color(0xFFE8EAFF),
+        EstadoSolicitud.iniciada => AppPalette.tertiarySoft,
         EstadoSolicitud.enTramite => AppPalette.warningSoft,
         EstadoSolicitud.finalizada => AppPalette.successSoft,
         EstadoSolicitud.baja => AppPalette.primarySoft,
-        EstadoSolicitud.cancelada => AppPalette.inputFill,
-        EstadoSolicitud.expirada => AppPalette.inputFill,
+        EstadoSolicitud.cancelada => AppPalette.neutralSoft,
+        EstadoSolicitud.expirada => AppPalette.neutralSoft,
       };
 
   /// Estados que aún requieren trabajo (aparecen en "pendientes").

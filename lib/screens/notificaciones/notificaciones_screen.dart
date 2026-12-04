@@ -77,7 +77,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
     final provider = context.watch<NotificacionProvider>();
 
     return Scaffold(
-      backgroundColor: AppPalette.surface,
+      backgroundColor: AppPalette.background,
       appBar: AppBar(
         title: const Text('Notificaciones'),
         leading: IconButton(

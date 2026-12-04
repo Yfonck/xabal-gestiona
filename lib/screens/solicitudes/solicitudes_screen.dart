@@ -86,7 +86,11 @@ class _SolicitudesScreenState extends State<SolicitudesScreen> {
   }
 
   Future<void> _recargar() async {
-    final ahora = DateTime.utc(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final ahora = DateTime.utc(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
     final hoyUTC = DateTime.utc(ahora.year, ahora.month, ahora.day);
 
     DateTime? desde;
@@ -95,7 +99,11 @@ class _SolicitudesScreenState extends State<SolicitudesScreen> {
 
     if (_rangoPersonalizado != null) {
       final rango = _rangoPersonalizado!;
-      desde = DateTime.utc(rango.start.year, rango.start.month, rango.start.day);
+      desde = DateTime.utc(
+        rango.start.year,
+        rango.start.month,
+        rango.start.day,
+      );
       hasta = DateTime.utc(rango.end.year, rango.end.month, rango.end.day);
       filtroActivo =
           '${_formatoFecha.format(rango.start)} - '
@@ -109,7 +117,8 @@ class _SolicitudesScreenState extends State<SolicitudesScreen> {
           final hastaUTC = hoyUTC;
           desde = desdeUTC;
           hasta = hastaUTC;
-          filtroActivo = '${periodo.etiqueta} '
+          filtroActivo =
+              '${periodo.etiqueta} '
               '(${_formatoFecha.format(desdeUTC)} - '
               '${_formatoFecha.format(hastaUTC)})';
         }
@@ -210,14 +219,83 @@ class _SolicitudesScreenState extends State<SolicitudesScreen> {
     context.push(AppRoutes.detalleSolicitud('${solicitud.idSolicitud}'));
   }
 
-  void _editar(SolicitudBaja solicitud) {
-    // TODO(HU09): el backend aún no expone PATCH para solicitudes de baja.
-    _avisar('La edición de solicitudes estará disponible en la HU09.');
+  Future<void> _editar(SolicitudBaja solicitud) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Editar solicitud'),
+        content: const Text(
+          'La edición de solicitudes estará disponible en próximas actualizaciones.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
   }
 
-  void _eliminar(SolicitudBaja solicitud) {
-    // TODO(HU09): el backend aún no expone DELETE para solicitudes de baja.
-    _avisar('La eliminación de solicitudes estará disponible en la HU09.');
+  /// El backend no expone DELETE: la eliminación se resuelve cancelando la
+  /// solicitud mediante `POST /api/bajas/{id}/cancelar/`.
+  Future<void> _eliminar(SolicitudBaja solicitud) async {
+    final motivoCtrl = TextEditingController();
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cancelar solicitud'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('¿Está seguro de que desea cancelar esta solicitud?'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: motivoCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Motivo de cancelación',
+                hintText: 'Ingrese el motivo',
+              ),
+              maxLines: 3,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('No, cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: ElevatedButton.styleFrom(backgroundColor: AppPalette.error),
+            child: const Text('Sí, cancelar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true || !mounted) return;
+
+    final motivo = motivoCtrl.text.trim();
+    if (motivo.isEmpty) {
+      _avisar('El motivo de cancelación es obligatorio.');
+      return;
+    }
+
+    final provider = context.read<SolicitudProvider>();
+    await provider.cancelarConMotivo(solicitud.idSolicitud, motivo: motivo);
+    if (!mounted) return;
+
+    final error = provider.errorMessage;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(error ?? 'Solicitud cancelada correctamente.'),
+          backgroundColor: error != null
+              ? AppPalette.error
+              : AppPalette.success,
+        ),
+      );
   }
 
   @override
@@ -228,7 +306,7 @@ class _SolicitudesScreenState extends State<SolicitudesScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppPalette.surface,
+      backgroundColor: AppPalette.background,
       drawer: const AppDrawer(rutaActual: AppRoutes.solicitudes),
       body: SafeArea(
         bottom: false,
@@ -777,7 +855,7 @@ class _FilaSolicitud extends StatelessWidget {
                 _BotonAccion(
                   icono: Icons.delete_outline,
                   color: AppPalette.primary,
-                  tooltip: 'Eliminar',
+                  tooltip: 'Cancelar',
                   onTap: onEliminar,
                 ),
               ],

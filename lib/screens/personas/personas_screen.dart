@@ -260,7 +260,7 @@ class _PersonasScreenState extends State<PersonasScreen> {
 
           return Scaffold(
             key: _scaffoldKey,
-            backgroundColor: AppPalette.surface,
+            backgroundColor: AppPalette.background,
             drawer: const AppDrawer(rutaActual: AppRoutes.personas),
             body: SafeArea(
               bottom: false,

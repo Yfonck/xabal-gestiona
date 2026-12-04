@@ -20,12 +20,38 @@
 
 ## Convenciones de UI
 
+### Paleta (fuente única: `lib/config/theme.dart`)
+
+Regla 60/30/10: **60 %** superficies neutras, **30 %** azul marino
+(estructura y títulos), **10 %** carmesí y terracota (acción y acentos).
+Ningún `Color(0x...)` se declara fuera de `theme.dart`.
+
+| Rol | Hex | Uso |
+|-----|-----|-----|
+| `AppPalette.primary` | `#B5202A` | Botones principales, ítem activo, alertas |
+| `AppPalette.secondary` | `#1B396A` | "Gestiona", títulos, AppBar |
+| `AppPalette.tertiary` | `#2F5AA8` | Enlaces, foco, switch, FAB, progreso |
+| `AppPalette.accent` | `#E9772A` | Ondas del login y acentos (nunca texto blanco) |
+| `AppPalette.brandRed` | `#D9382E` | Solo degradado de las ondas del login |
+| `AppPalette.background` | `#F4F4F6` | Fondo general de la app |
+| `AppPalette.surface` | `#FFFFFF` | Tarjetas y modales |
+| `AppPalette.surfaceAlt` | `#F9F9F9` | Formularios e inputs |
+| `AppPalette.outline` | `#E8E8E8` | Bordes de tarjetas y separadores |
+| `AppPalette.borderInput` | `#CCCCCC` | Borde de inputs en reposo |
+| `AppPalette.textTitle` | `#1B396A` | Títulos |
+| `AppPalette.textBody` | `#666666` | Cuerpo e inputs |
+| `AppPalette.textMuted` | `#767676` | Pie de página y metadatos |
+| `AppPalette.success` | `#1E7A4D` | Confirmaciones y estado Finalizada |
+| `AppPalette.warning` | `#A85512` | En Trámite / pendientes (texto legible) |
+| `AppPalette.error` | `#9E1B24` | Errores y acciones destructivas |
+
+La pantalla interna `/dev/paleta` (solo `kDebugMode`) muestra todos los
+tokens, estados y contrastes sobre fondo real.
+
 | Elemento | Regla |
 |----------|-------|
-| Color principal | Rojo XABAL `#C8102E` |
-| Color de fondo | Blanco `#FFFFFF` |
-| Tarjetas | `Card` + `elevation: 0`, borde sutil `Border.all(color: Colors.grey.shade200)` |
-| Badge de estado | Usar color de `EstadoSolicitud.color` (Iniciada=azul, En Trámite=naranja, Finalizada=verde, Baja=rojo) |
+| Tarjetas | `Card` + `elevation: 0`, borde `Border.all(color: AppPalette.outline)` |
+| Badge de estado | `EstadoSolicitud.color` sobre `EstadoSolicitud.colorFondo` (Iniciada=azul, En Trámite=terracota, Finalizada=verde, Baja=carmesí) |
 | Botones | `ElevatedButton` con `minimumSize: Size(double.infinity, 48)` |
 | Fuente | Tamaño predeterminado del sistema, títulos con `fontWeight: FontWeight.w600` |
 

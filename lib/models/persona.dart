@@ -20,6 +20,7 @@ class Persona {
     this.nombreUsuario,
     this.baja = false,
     this.fotoBase64,
+    this.tieneFoto = false,
   });
 
   final String idPersona;
@@ -40,6 +41,12 @@ class Persona {
   final String? nombreUsuario;
   final bool baja;
   final String? fotoBase64;
+
+  /// Indicador del backend: la persona tiene foto en `tb_dpersona_foto`.
+  ///
+  /// El listado (`/api/personas/`) no envía la foto por rendimiento; este
+  /// campo permite saber si vale la pena pedirla al detalle.
+  final bool tieneFoto;
 
   /// La persona está activa si el backend no la marca de baja.
   bool get activa => !baja;
@@ -74,6 +81,30 @@ class Persona {
       nombreUsuario: _texto(json['nombre_usuario'] ?? json['username']),
       baja: json['baja'] == true,
       fotoBase64: _texto(json['foto_base64']),
+      tieneFoto: json['tiene_foto'] == true,
+    );
+  }
+
+  /// Copia la persona cambiando solo los campos indicados.
+  Persona copyWith({String? fotoBase64, bool? tieneFoto}) {
+    return Persona(
+      idPersona: idPersona,
+      nombreCompleto: nombreCompleto,
+      primerNombre: primerNombre,
+      segundoNombre: segundoNombre,
+      primerApellido: primerApellido,
+      segundoApellido: segundoApellido,
+      carnetIdentidad: carnetIdentidad,
+      numeroSolapin: numeroSolapin,
+      idEstructura: idEstructura,
+      nombreEstructura: nombreEstructura,
+      nombreResponsabilidad: nombreResponsabilidad,
+      nombreRolUniversitario: nombreRolUniversitario,
+      idRolUniversitario: idRolUniversitario,
+      nombreUsuario: nombreUsuario,
+      baja: baja,
+      fotoBase64: fotoBase64 ?? this.fotoBase64,
+      tieneFoto: tieneFoto ?? this.tieneFoto,
     );
   }
 

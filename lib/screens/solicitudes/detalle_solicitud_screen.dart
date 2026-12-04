@@ -108,7 +108,9 @@ class _DetalleSolicitudScreenState extends State<DetalleSolicitudScreen> {
   }
 
   Future<void> _confirmar() async {
-    await context.read<DetalleSolicitudProvider>().confirmar(widget.idSolicitud);
+    await context.read<DetalleSolicitudProvider>().confirmar(
+      widget.idSolicitud,
+    );
   }
 
   Future<void> _cerrar() async {
@@ -116,15 +118,21 @@ class _DetalleSolicitudScreenState extends State<DetalleSolicitudScreen> {
   }
 
   Future<void> _cerrarLegacy() async {
-    await context.read<DetalleSolicitudProvider>().cerrarLegacy(widget.idSolicitud);
+    await context.read<DetalleSolicitudProvider>().cerrarLegacy(
+      widget.idSolicitud,
+    );
   }
 
   Future<void> _cerrarAsync() async {
-    await context.read<DetalleSolicitudProvider>().cerrarAsync(widget.idSolicitud);
+    await context.read<DetalleSolicitudProvider>().cerrarAsync(
+      widget.idSolicitud,
+    );
   }
 
   Future<void> _darBajaDefinitiva() async {
-    await context.read<DetalleSolicitudProvider>().darBajaDefinitiva(widget.idSolicitud);
+    await context.read<DetalleSolicitudProvider>().darBajaDefinitiva(
+      widget.idSolicitud,
+    );
   }
 
   void _avisar(String mensaje) {
@@ -143,7 +151,7 @@ class _DetalleSolicitudScreenState extends State<DetalleSolicitudScreen> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppPalette.surface,
+      backgroundColor: AppPalette.background,
       drawer: const AppDrawer(rutaActual: AppRoutes.solicitudes),
       body: SafeArea(
         bottom: false,
@@ -164,7 +172,6 @@ class _DetalleSolicitudScreenState extends State<DetalleSolicitudScreen> {
               child: _Contenido(
                 provider: provider,
                 auth: auth,
-                onEliminar: _cancelarConMotivo,
                 onConfirmar: _confirmar,
                 onCancelar: _cancelarConMotivo,
                 onCerrar: _cerrar,
@@ -188,7 +195,6 @@ class _Contenido extends StatelessWidget {
   const _Contenido({
     required this.provider,
     required this.auth,
-    required this.onEliminar,
     required this.onConfirmar,
     required this.onCancelar,
     required this.onCerrar,
@@ -199,7 +205,6 @@ class _Contenido extends StatelessWidget {
 
   final DetalleSolicitudProvider provider;
   final AuthProvider auth;
-  final VoidCallback onEliminar;
   final Future<void> Function() onConfirmar;
   final Future<void> Function() onCancelar;
   final Future<void> Function() onCerrar;
@@ -299,12 +304,16 @@ class _Contenido extends StatelessWidget {
             const SizedBox(height: 16),
             _TarjetaDetalle(solicitud: solicitud),
             const SizedBox(height: 16),
-            _TarjetaAreas(areas: provider.areas),
-            const SizedBox(height: 24),
+            _TarjetaAreas(
+              areas: provider.areas,
+              mostrarAvisoAreaPropia:
+                  auth.usuario?.esDirectivo == true &&
+                  auth.usuario?.esAdmin != true &&
+                  auth.usuario?.permisoRrhh != true,
+            ),
             _Acciones(
               provider: provider,
               auth: auth,
-              onEliminar: onEliminar,
               onConfirmar: onConfirmar,
               onCancelar: onCancelar,
               onCerrar: onCerrar,
@@ -579,50 +588,37 @@ class _FilaDetalle extends StatelessWidget {
 // Tarjeta de áreas de bajas
 // ---------------------------------------------------------------------------
 
-class _TarjetaAreas extends StatefulWidget {
-  const _TarjetaAreas({required this.areas});
+class _TarjetaAreas extends StatelessWidget {
+  const _TarjetaAreas({
+    required this.areas,
+    this.mostrarAvisoAreaPropia = false,
+  });
 
   final List<AreaConfirmacion> areas;
 
-  @override
-  State<_TarjetaAreas> createState() => _TarjetaAreasState();
-}
+  /// Aviso para directivos no-admin/RRHH: el backend solo entrega su área.
+  final bool mostrarAvisoAreaPropia;
 
-class _TarjetaAreasState extends State<_TarjetaAreas> {
-  final TextEditingController _filtroController = TextEditingController();
-  String _filtro = '';
-  AreaConfirmacion? _areaSeleccionada;
-
-  List<AreaConfirmacion> get _areasFiltradas {
-    if (_filtro.isEmpty) return widget.areas;
-    return widget.areas
-        .where((a) =>
-            a.nombreArea.toLowerCase().contains(_filtro.toLowerCase()))
-        .toList();
+  /// Pendientes primero y, dentro de cada grupo, por nombre de área.
+  List<AreaConfirmacion> get _areasOrdenadas {
+    final pendientes = <AreaConfirmacion>[];
+    final confirmadas = <AreaConfirmacion>[];
+    for (final area in areas) {
+      (area.confirmada ? confirmadas : pendientes).add(area);
+    }
+    int porNombre(AreaConfirmacion a, AreaConfirmacion b) =>
+        a.nombreArea.toLowerCase().compareTo(b.nombreArea.toLowerCase());
+    pendientes.sort(porNombre);
+    confirmadas.sort(porNombre);
+    return [...pendientes, ...confirmadas];
   }
-
-  void _seleccionarArea(AreaConfirmacion area) {
-    setState(() {
-      _areaSeleccionada =
-          _areaSeleccionada?.idArea == area.idArea ? null : area;
-    });
-  }
-
-  @override
-  void dispose() {
-    _filtroController.dispose();
-    super.dispose();
-  }
-
-  static const TextStyle _estiloCabecera = TextStyle(
-    fontSize: 13,
-    fontWeight: FontWeight.w700,
-    color: AppPalette.textPrimary,
-  );
 
   @override
   Widget build(BuildContext context) {
-    final areas = _areasFiltradas;
+    final ordenadas = _areasOrdenadas;
+    final total = ordenadas.length;
+    final confirmadas = ordenadas.where((a) => a.confirmada).length;
+    final progreso = total == 0 ? 0.0 : confirmadas / total;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -634,38 +630,61 @@ class _TarjetaAreasState extends State<_TarjetaAreas> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _filtroController,
-            decoration: InputDecoration(
-              hintText: 'Buscar área...',
-              prefixIcon: const Icon(Icons.search, size: 20),
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: 8),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppPalette.outline),
-              ),
+          const Text(
+            'Áreas que deben confirmar',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppPalette.textPrimary,
             ),
-            onChanged: (valor) => setState(() => _filtro = valor),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(flex: 4, child: Text('Área', style: _estiloCabecera)),
-              Expanded(flex: 3, child: Text('Estado', style: _estiloCabecera)),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  'Fecha',
-                  textAlign: TextAlign.end,
-                  style: _estiloCabecera,
-                ),
-              ),
-              Expanded(flex: 2, child: SizedBox.shrink()),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            '$confirmadas de $total confirmadas',
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: AppPalette.textSecondary,
+            ),
           ),
           const SizedBox(height: 8),
-          if (areas.isEmpty)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progreso,
+              minHeight: 6,
+              backgroundColor: AppPalette.outline.withValues(alpha: 0.25),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppPalette.success,
+              ),
+            ),
+          ),
+          if (mostrarAvisoAreaPropia) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.info_outline,
+                  size: 14,
+                  color: AppPalette.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Mostrando el área que te corresponde confirmar.',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppPalette.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 4),
+          if (ordenadas.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
@@ -674,93 +693,69 @@ class _TarjetaAreasState extends State<_TarjetaAreas> {
               ),
             )
           else
-            for (final area in areas)
-              _FilaArea(
-                area: area,
-                seleccionada: _areaSeleccionada?.idArea == area.idArea,
-                onSeleccionar: () => _seleccionarArea(area),
-              ),
-          if (_areaSeleccionada != null) ...[
-            const SizedBox(height: 16),
-            _PanelAreaSeleccionada(area: _areaSeleccionada!),
-          ],
+            for (final area in ordenadas) _FilaAreaConfirmacion(area: area),
         ],
       ),
     );
   }
 }
 
-class _FilaArea extends StatelessWidget {
-  const _FilaArea({
-    required this.area,
-    required this.seleccionada,
-    required this.onSeleccionar,
-  });
+class _FilaAreaConfirmacion extends StatelessWidget {
+  const _FilaAreaConfirmacion({required this.area});
 
   final AreaConfirmacion area;
-  final bool seleccionada;
-  final VoidCallback onSeleccionar;
 
   @override
   Widget build(BuildContext context) {
+    final color = area.colorConfirmacion;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Icon(
+            area.confirmada ? Icons.check_circle : Icons.schedule,
+            size: 20,
+            color: color,
+          ),
+          const SizedBox(width: 10),
           Expanded(
-            flex: 4,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text(
-                area.nombreArea,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: AppPalette.textPrimary,
-                  fontWeight:
-                      seleccionada ? FontWeight.bold : FontWeight.normal,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  area.nombreArea,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.textPrimary,
+                  ),
                 ),
-              ),
+                const SizedBox(height: 2),
+                Text(
+                  _detalle(),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppPalette.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
-          Expanded(
-            flex: 3,
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
             child: Text(
-              area.estado,
+              area.etiquetaConfirmacion,
               style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: area.colorEstado,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              _formatearFecha(area.fecha),
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppPalette.textSecondary,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: ElevatedButton(
-              onPressed: onSeleccionar,
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    seleccionada ? AppPalette.primary : AppPalette.tertiary,
-                foregroundColor: Colors.white,
-                minimumSize: Size.zero,
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                seleccionada ? 'Seleccionada' : 'Seleccionar',
-                style: const TextStyle(fontSize: 11),
-                overflow: TextOverflow.ellipsis,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: color,
               ),
             ),
           ),
@@ -769,78 +764,15 @@ class _FilaArea extends StatelessWidget {
     );
   }
 
-  static String _formatearFecha(DateTime? fecha) {
-    if (fecha == null) return '--/--/----';
-    return DateFormat('dd/MM/yyyy').format(fecha);
-  }
-}
-
-class _PanelAreaSeleccionada extends StatelessWidget {
-  const _PanelAreaSeleccionada({required this.area});
-
-  final AreaConfirmacion area;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppPalette.primarySoft.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppPalette.primary.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Área seleccionada',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppPalette.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          _filaInfo('Área', area.nombreArea),
-          _filaInfo('Estado', area.estado),
-          _filaInfo('Fecha', _formatearFecha(area.fecha)),
-          if (area.idArea != null) _filaInfo('ID', area.idArea!.toString()),
-        ],
-      ),
-    );
-  }
-
-  static String _formatearFecha(DateTime? fecha) {
-    if (fecha == null) return '--/--/----';
-    return DateFormat('dd/MM/yyyy').format(fecha);
-  }
-
-  Widget _filaInfo(String etiqueta, String valor) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 70,
-            child: Text(
-              '$etiqueta:',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppPalette.textSecondary,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              valor,
-              style: const TextStyle(fontSize: 12, color: AppPalette.textPrimary),
-            ),
-          ),
-        ],
-      ),
-    );
+  /// Segunda línea: quién confirmó y cuándo, o el estado pendiente.
+  String _detalle() {
+    if (!area.confirmada) return 'Sin confirmar';
+    final usuario = area.usuarioConfirma;
+    final fecha = area.fecha == null
+        ? null
+        : DateFormat('dd/MM/yyyy').format(area.fecha!);
+    if (usuario == null && fecha == null) return 'Confirmada';
+    return [?usuario, ?fecha].join(' · ');
   }
 }
 
@@ -852,7 +784,6 @@ class _Acciones extends StatelessWidget {
   const _Acciones({
     required this.provider,
     required this.auth,
-    required this.onEliminar,
     required this.onConfirmar,
     required this.onCancelar,
     required this.onCerrar,
@@ -863,7 +794,6 @@ class _Acciones extends StatelessWidget {
 
   final DetalleSolicitudProvider provider;
   final AuthProvider auth;
-  final VoidCallback onEliminar;
   final Future<void> Function() onConfirmar;
   final Future<void> Function() onCancelar;
   final Future<void> Function() onCerrar;
@@ -871,8 +801,8 @@ class _Acciones extends StatelessWidget {
   final Future<void> Function() onCerrarAsync;
   final Future<void> Function() onDarBajaDefinitiva;
 
-  bool get _esAdminOrRrhh => auth.usuario?.esAdmin == true ||
-      auth.usuario?.permisoRrhh == true;
+  bool get _esAdminOrRrhh =>
+      auth.usuario?.esAdmin == true || auth.usuario?.permisoRrhh == true;
 
   List<Widget> _botonesTransicion(BuildContext context) {
     final estado = provider.solicitud?.estado;
@@ -896,24 +826,7 @@ class _Acciones extends StatelessWidget {
         break;
 
       case EstadoSolicitud.enTramite:
-        // Confirmar área (2→3)
-        botones.add(
-          _BotonTransicion(
-            texto: 'Confirmar área',
-            icono: Icons.check_circle_outline,
-            color: AppPalette.success,
-            onPressed: () => _ejecutarAccion(context, onConfirmar),
-          ),
-        );
-        // Cancelar (2→5)
-        botones.add(
-          _BotonTransicion(
-            texto: 'Cancelar',
-            icono: Icons.cancel_outlined,
-            color: AppPalette.error,
-            onPressed: () => onCancelar(),
-          ),
-        );
+        // Se renderiza como dos botones simétricos en `build`.
         break;
 
       case EstadoSolicitud.finalizada:
@@ -979,7 +892,9 @@ class _Acciones extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(error ?? 'Operación realizada con éxito.'),
-          backgroundColor: error != null ? AppPalette.error : AppPalette.success,
+          backgroundColor: error != null
+              ? AppPalette.error
+              : AppPalette.success,
         ),
       );
   }
@@ -1001,48 +916,92 @@ class _Acciones extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estado = provider.solicitud?.estado;
-    final hayTransiciones = estado != null &&
+    final hayTransiciones =
+        estado != null &&
         (estado == EstadoSolicitud.iniciada ||
             estado == EstadoSolicitud.enTramite ||
             estado == EstadoSolicitud.finalizada);
+    if (!hayTransiciones) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Botones de transición de estado (HU07 / HU08)
-        if (hayTransiciones) ...[
-          const Text(
-            'Acciones de estado',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppPalette.textPrimary,
-            ),
+        const SizedBox(height: 24),
+        const Text(
+          'Acciones de estado',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AppPalette.textPrimary,
           ),
-          const SizedBox(height: 8),
+        ),
+        const SizedBox(height: 8),
+        if (estado == EstadoSolicitud.enTramite)
+          Row(
+            children: [
+              Expanded(
+                child: _BotonAccionEstado(
+                  texto: 'Confirmar área',
+                  icono: Icons.check_circle_outline,
+                  color: AppPalette.success,
+                  onPressed: () => _ejecutarAccion(context, onConfirmar),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _BotonAccionEstado(
+                  texto: 'Cancelar',
+                  icono: Icons.cancel_outlined,
+                  color: AppPalette.error,
+                  onPressed: () => onCancelar(),
+                ),
+              ),
+            ],
+          )
+        else
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: _botonesTransicion(context),
           ),
-          const SizedBox(height: 20),
-        ],
-        // Botón de cancelar
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: onEliminar,
-                icon: const Icon(Icons.delete_outline),
-                label: const Text('Eliminar'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppPalette.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
       ],
+    );
+  }
+}
+
+/// Botón ancho de las acciones principales del detalle (Confirmar / Cancelar).
+class _BotonAccionEstado extends StatelessWidget {
+  const _BotonAccionEstado({
+    required this.texto,
+    required this.icono,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String texto;
+  final IconData icono;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icono, size: 18),
+      label: Text(
+        texto,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        minimumSize: const Size.fromHeight(48),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        elevation: 0,
+      ),
     );
   }
 }
@@ -1110,5 +1069,3 @@ class _MensajeError extends StatelessWidget {
     );
   }
 }
-
-

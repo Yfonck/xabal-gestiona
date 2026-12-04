@@ -13,6 +13,9 @@ abstract final class AppRoutes {
   static const String bajasPendientes = '/bajas-pendientes';
   static const String personas = '/personas';
   static const String notificaciones = '/notificaciones';
+
+  /// Pantalla interna de revisión del sistema de color (solo debug).
+  static const String paleta = '/dev/paleta';
 }
 
 /// Nombres de ruta (para `context.goNamed`).
@@ -26,6 +29,7 @@ abstract final class AppRouteNames {
   static const String bajasPendientes = 'bajasPendientes';
   static const String personas = 'personas';
   static const String notificaciones = 'notificaciones';
+  static const String paleta = 'paleta';
 }
 
 /// Clave del `Navigator` raíz, necesaria para navegar desde providers.

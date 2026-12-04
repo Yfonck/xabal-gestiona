@@ -27,7 +27,7 @@ class IndicadorCard extends StatelessWidget {
     final contenido = ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: Material(
-        color: AppPalette.inputFill,
+        color: AppPalette.surface,
         child: InkWell(
           onTap: onTap,
           child: Column(
